@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: flightbooker_db
+    environment:
+      POSTGRES_DB: flightbooker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./apps/api/src/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - flightbooker
+
+  redis:
+    image: redis:7-alpine
+    container_name: flightbooker_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - flightbooker
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: flightbooker_api
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/flightbooker
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=dev-secret-key
+      - STRIPE_SECRET_KEY=sk_test_your_stripe_key
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./apps/api:/app
+      - /app/node_modules
+    networks:
+      - flightbooker
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: flightbooker_web
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_key
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - flightbooker
+
+volumes:
+  postgres_data:
+
+networks:
+  flightbooker:
+    driver: bridge

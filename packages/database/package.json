@@ -1,0 +1,19 @@
+{
+  "name": "@flightbooker/database",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@prisma/client": "^5.6.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.6.0",
+    "typescript": "^5.3.0"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset --force"
+  }
+}

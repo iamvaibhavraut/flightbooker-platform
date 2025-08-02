@@ -1,0 +1,376 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  firstName   String
+  lastName    String
+  phone       String?
+  dateOfBirth DateTime?
+  role        Role     @default(USER)
+  isVerified  Boolean  @default(false)
+  stripeCustomerId String? @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Profile
+  profile UserProfile?
+
+  // Bookings
+  bookings Booking[]
+
+  // Payment Methods
+  paymentMethods PaymentMethod[]
+
+  // Preferences
+  preferences UserPreferences?
+
+  // Sessions
+  sessions Session[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id                String  @id @default(cuid())
+  userId            String  @unique
+  avatar            String?
+  passportNumber    String?
+  passportExpiry    DateTime?
+  nationality       String?
+  frequentFlyerNumber String?
+  emergencyContact  Json?
+  travelPreferences Json?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserPreferences {
+  id            String @id @default(cuid())
+  userId        String @unique
+  seatPreference String? // "window", "aisle", "middle"
+  mealPreference String? // "vegetarian", "vegan", "halal", etc.
+  classPreference String? // "economy", "business", "first"
+  emailNotifications Boolean @default(true)
+  smsNotifications   Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  refreshToken String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Airline {
+  id        String   @id @default(cuid())
+  code      String   @unique // IATA code
+  name      String
+  logo      String?
+  country   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  flights Flight[]
+
+  @@map("airlines")
+}
+
+model Airport {
+  id        String   @id @default(cuid())
+  code      String   @unique // IATA code
+  name      String
+  city      String
+  country   String
+  timezone  String
+  latitude  Float?
+  longitude Float?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departureFlights Flight[] @relation("DepartureAirport")
+  arrivalFlights   Flight[] @relation("ArrivalAirport")
+
+  @@map("airports")
+}
+
+model Aircraft {
+  id           String @id @default(cuid())
+  model        String
+  manufacturer String
+  capacity     Int
+  configuration Json // seat configuration
+
+  flights Flight[]
+
+  @@map("aircraft")
+}
+
+model Flight {
+  id              String   @id @default(cuid())
+  flightNumber    String
+  airlineId       String
+  aircraftId      String
+  departureAirportId String
+  arrivalAirportId   String
+  departureTime   DateTime
+  arrivalTime     DateTime
+  duration        Int      // in minutes
+  price           Decimal  @db.Decimal(10, 2)
+  availableSeats  Int
+  totalSeats      Int
+  status          FlightStatus @default(SCHEDULED)
+  gate            String?
+  terminal        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  airline           Airline @relation(fields: [airlineId], references: [id])
+  aircraft          Aircraft @relation(fields: [aircraftId], references: [id])
+  departureAirport  Airport @relation("DepartureAirport", fields: [departureAirportId], references: [id])
+  arrivalAirport    Airport @relation("ArrivalAirport", fields: [arrivalAirportId], references: [id])
+
+  bookings       Booking[]
+  flightSeats    FlightSeat[]
+  priceHistory   FlightPriceHistory[]
+
+  @@index([departureAirportId, arrivalAirportId, departureTime])
+  @@index([flightNumber, departureTime])
+  @@map("flights")
+}
+
+model FlightSeat {
+  id        String     @id @default(cuid())
+  flightId  String
+  seatNumber String
+  class     SeatClass
+  isAvailable Boolean @default(true)
+  price     Decimal  @db.Decimal(10, 2)
+  features  Json?    // extra legroom, window, etc.
+
+  flight   Flight @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  bookings BookingSeat[]
+
+  @@unique([flightId, seatNumber])
+  @@map("flight_seats")
+}
+
+model FlightPriceHistory {
+  id        String   @id @default(cuid())
+  flightId  String
+  price     Decimal  @db.Decimal(10, 2)
+  timestamp DateTime @default(now())
+
+  flight Flight @relation(fields: [flightId], references: [id], onDelete: Cascade)
+
+  @@map("flight_price_history")
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  flightId      String
+  bookingReference String    @unique
+  status        BookingStatus @default(PENDING)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  currency      String        @default("USD")
+  bookingDate   DateTime      @default(now())
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentIntentId String?
+  
+  // Contact details
+  contactEmail  String
+  contactPhone  String
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user    User   @relation(fields: [userId], references: [id])
+  flight  Flight @relation(fields: [flightId], references: [id])
+
+  passengers     Passenger[]
+  seats          BookingSeat[]
+  payments       Payment[]
+  modifications  BookingModification[]
+
+  @@map("bookings")
+}
+
+model Passenger {
+  id          String   @id @default(cuid())
+  bookingId   String
+  type        PassengerType
+  title       String   // Mr, Ms, Mrs, Dr, etc.
+  firstName   String
+  lastName    String
+  dateOfBirth DateTime
+  gender      String
+  passportNumber String?
+  passportExpiry DateTime?
+  nationality String
+  specialRequests String?
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seats   BookingSeat[]
+
+  @@map("passengers")
+}
+
+model BookingSeat {
+  id          String @id @default(cuid())
+  bookingId   String
+  passengerId String
+  flightSeatId String
+  price       Decimal @db.Decimal(10, 2)
+
+  booking    Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  passenger  Passenger   @relation(fields: [passengerId], references: [id], onDelete: Cascade)
+  flightSeat FlightSeat  @relation(fields: [flightSeatId], references: [id])
+
+  @@unique([bookingId, flightSeatId])
+  @@map("booking_seats")
+}
+
+model BookingModification {
+  id          String   @id @default(cuid())
+  bookingId   String
+  type        String   // "cancellation", "change_flight", "change_seat"
+  reason      String?
+  oldValues   Json?
+  newValues   Json?
+  fee         Decimal? @db.Decimal(10, 2)
+  status      String   @default("pending")
+  requestedAt DateTime @default(now())
+  processedAt DateTime?
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("booking_modifications")
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  bookingId       String
+  paymentMethodId String?
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("USD")
+  status          PaymentStatus @default(PENDING)
+  paymentIntentId String?
+  transactionId   String?
+  provider        String        @default("stripe")
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  booking       Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  paymentMethod PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+
+  @@map("payments")
+}
+
+model PaymentMethod {
+  id               String  @id @default(cuid())
+  userId           String
+  stripePaymentMethodId String @unique
+  type             String  // "card", "bank_account", etc.
+  last4            String?
+  brand            String?
+  expiryMonth      Int?
+  expiryYear       Int?
+  isDefault        Boolean @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@map("payment_methods")
+}
+
+model SearchHistory {
+  id              String   @id @default(cuid())
+  userId          String?
+  sessionId       String?
+  origin          String
+  destination     String
+  departureDate   DateTime
+  returnDate      DateTime?
+  passengers      Int      @default(1)
+  class           String   @default("economy")
+  searchResults   Json?
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([sessionId])
+  @@map("search_history")
+}
+
+// Enums
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum FlightStatus {
+  SCHEDULED
+  DELAYED
+  CANCELLED
+  BOARDING
+  DEPARTED
+  ARRIVED
+}
+
+enum SeatClass {
+  ECONOMY
+  PREMIUM_ECONOMY
+  BUSINESS
+  FIRST
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PassengerType {
+  ADULT
+  CHILD
+  INFANT
+}
