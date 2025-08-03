@@ -1,0 +1,161 @@
+{
+  "id": "pi_test_1234567890",
+  "object": "payment_intent",
+  "amount": 29999,
+  "amount_capturable": 0,
+  "amount_details": {
+    "tip": {}
+  },
+  "amount_received": 29999,
+  "application": null,
+  "application_fee_amount": null,
+  "automatic_payment_methods": null,
+  "canceled_at": null,
+  "cancellation_reason": null,
+  "capture_method": "automatic",
+  "charges": {
+    "object": "list",
+    "data": [
+      {
+        "id": "ch_test_0987654321",
+        "object": "charge",
+        "amount": 29999,
+        "amount_captured": 29999,
+        "amount_refunded": 0,
+        "application": null,
+        "application_fee": null,
+        "application_fee_amount": null,
+        "balance_transaction": "txn_test_abc123",
+        "billing_details": {
+          "address": {
+            "city": "New York",
+            "country": "US",
+            "line1": "123 Main Street",
+            "line2": null,
+            "postal_code": "10001",
+            "state": "NY"
+          },
+          "email": "test@example.com",
+          "name": "John Doe",
+          "phone": "+1234567890"
+        },
+        "calculated_statement_descriptor": "FLIGHTBOOKER",
+        "captured": true,
+        "created": 1672531260,
+        "currency": "usd",
+        "customer": null,
+        "description": "Flight booking payment for booking reference FB12345",
+        "destination": null,
+        "dispute": null,
+        "disputed": false,
+        "failure_code": null,
+        "failure_message": null,
+        "fraud_details": {},
+        "invoice": null,
+        "livemode": false,
+        "metadata": {
+          "booking_id": "booking_test_123",
+          "flight_number": "AA123",
+          "passenger_count": "2"
+        },
+        "on_behalf_of": null,
+        "order": null,
+        "outcome": {
+          "network_status": "approved_by_network",
+          "reason": null,
+          "risk_level": "normal",
+          "risk_score": 34,
+          "seller_message": "Payment complete.",
+          "type": "authorized"
+        },
+        "paid": true,
+        "payment_intent": "pi_test_1234567890",
+        "payment_method": "pm_test_card4242",
+        "payment_method_details": {
+          "card": {
+            "brand": "visa",
+            "checks": {
+              "address_line1_check": "pass",
+              "address_postal_code_check": "pass",
+              "cvc_check": "pass"
+            },
+            "country": "US",
+            "exp_month": 12,
+            "exp_year": 2025,
+            "fingerprint": "test_fingerprint_123",
+            "funding": "credit",
+            "installments": null,
+            "last4": "4242",
+            "mandate": null,
+            "network": "visa",
+            "three_d_secure": null,
+            "wallet": null
+          }
+        },
+        "receipt_email": "test@example.com",
+        "receipt_number": "1234-5678",
+        "receipt_url": "https://pay.stripe.com/receipts/test_receipt_123",
+        "refunded": false,
+        "refunds": {
+          "object": "list",
+          "data": [],
+          "has_more": false,
+          "total_count": 0,
+          "url": "/v1/charges/ch_test_0987654321/refunds"
+        },
+        "review": null,
+        "shipping": null,
+        "source": null,
+        "source_transfer": null,
+        "statement_descriptor": null,
+        "statement_descriptor_suffix": null,
+        "status": "succeeded",
+        "transfer_data": null,
+        "transfer_group": null
+      }
+    ],
+    "has_more": false,
+    "total_count": 1,
+    "url": "/v1/charges?payment_intent=pi_test_1234567890"
+  },
+  "client_secret": "pi_test_1234567890_secret_test123",
+  "confirmation_method": "automatic",
+  "created": 1672531200,
+  "currency": "usd",
+  "customer": null,
+  "description": "Flight booking payment for booking reference FB12345",
+  "invoice": null,
+  "last_payment_error": null,
+  "latest_charge": "ch_test_0987654321",
+  "livemode": false,
+  "metadata": {
+    "booking_id": "booking_test_123",
+    "flight_number": "AA123",
+    "passenger_count": "2"
+  },
+  "next_action": null,
+  "on_behalf_of": null,
+  "payment_method": "pm_test_card4242",
+  "payment_method_options": {
+    "card": {
+      "installments": null,
+      "mandate_options": null,
+      "network": null,
+      "request_three_d_secure": "automatic"
+    }
+  },
+  "payment_method_types": [
+    "card"
+  ],
+  "processing": null,
+  "receipt_email": "test@example.com",
+  "review": null,
+  "setup_future_usage": null,
+  "shipping": null,
+  "source": null,
+  "statement_descriptor": null,
+  "statement_descriptor_suffix": null,
+  "status": "succeeded",
+  "transfer_data": null,
+  "transfer_group": null
+}

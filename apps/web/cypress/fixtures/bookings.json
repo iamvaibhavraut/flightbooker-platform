@@ -1,0 +1,138 @@
+{
+  "completed": {
+    "id": "booking_test_123",
+    "bookingReference": "FB12345",
+    "status": "confirmed",
+    "createdAt": "2024-12-01T10:00:00Z",
+    "updatedAt": "2024-12-01T10:05:00Z",
+    "user": {
+      "id": "user_test_123",
+      "email": "john.doe@example.com"
+    },
+    "flights": [
+      {
+        "id": "flight_001",
+        "type": "outbound",
+        "flightNumber": "AA123",
+        "seats": [
+          {
+            "seatNumber": "12A",
+            "type": "window",
+            "class": "economy",
+            "passenger": "John Doe"
+          },
+          {
+            "seatNumber": "12B",
+            "type": "middle",
+            "class": "economy",
+            "passenger": "Jane Doe"
+          }
+        ]
+      }
+    ],
+    "passengers": [
+      {
+        "type": "adult",
+        "title": "Mr",
+        "firstName": "John",
+        "lastName": "Doe",
+        "dateOfBirth": "1990-01-01",
+        "gender": "male",
+        "nationality": "US",
+        "passportNumber": "A1234567",
+        "passportExpiry": "2030-12-31",
+        "seat": "12A"
+      },
+      {
+        "type": "adult",
+        "title": "Mrs",
+        "firstName": "Jane",
+        "lastName": "Doe",
+        "dateOfBirth": "1992-05-15",
+        "gender": "female",
+        "nationality": "US",
+        "passportNumber": "B7654321",
+        "passportExpiry": "2029-08-20",
+        "seat": "12B"
+      }
+    ],
+    "contactInfo": {
+      "email": "john.doe@example.com",
+      "phone": "+1234567890",
+      "emergencyContact": "Jane Doe - +0987654321"
+    },
+    "payment": {
+      "id": "pi_test_1234567890",
+      "status": "succeeded",
+      "amount": 59998,
+      "currency": "usd",
+      "method": "card",
+      "last4": "4242"
+    },
+    "pricing": {
+      "basePrice": 599.98,
+      "taxes": 89.99,
+      "fees": 50.00,
+      "baggage": 60.00,
+      "insurance": 25.00,
+      "total": 824.97
+    },
+    "addOns": {
+      "baggage": [
+        {
+          "type": "checked",
+          "weight": "23kg",
+          "quantity": 2,
+          "price": 60.00
+        }
+      ],
+      "meals": [
+        {
+          "passenger": "John Doe",
+          "type": "vegetarian"
+        },
+        {
+          "passenger": "Jane Doe",
+          "type": "standard"
+        }
+      ],
+      "insurance": {
+        "type": "basic",
+        "coverage": 5000,
+        "price": 25.00
+      }
+    }
+  },
+  "pending": {
+    "id": "booking_test_456",
+    "bookingReference": "FB67890",
+    "status": "pending_payment",
+    "createdAt": "2024-12-01T14:00:00Z",
+    "holdExpiry": "2024-12-01T14:15:00Z",
+    "user": {
+      "id": "user_test_123",
+      "email": "john.doe@example.com"
+    },
+    "flights": [
+      {
+        "id": "flight_002",
+        "type": "outbound",
+        "flightNumber": "DL456"
+      }
+    ],
+    "passengers": [
+      {
+        "type": "adult",
+        "title": "Mr",
+        "firstName": "John",
+        "lastName": "Doe"
+      }
+    ],
+    "pricing": {
+      "basePrice": 349.99,
+      "taxes": 52.50,
+      "fees": 25.00,
+      "total": 427.49
+    }
+  }
+}

@@ -21,12 +21,16 @@ declare global {
       // Flight search commands
       searchFlights(searchData: FlightSearchData): Chainable<void>
       selectFlight(flightIndex?: number): Chainable<void>
+      searchAndSelectFlight(from: string, to: string): Chainable<void>
       
       // Booking commands
       fillPassengerInfo(passengers: PassengerData[]): Chainable<void>
-      selectSeats(seatNumbers: string[]): Chainable<void>
+      fillPassengerDetails(): Chainable<void>
+      selectSeats(seatNumbers?: string[]): Chainable<void>
       proceedToPayment(): Chainable<void>
       completePayment(cardData?: PaymentData): Chainable<void>
+      completeBookingFlow(): Chainable<void>
+      completeBookingFlowUntilPayment(): Chainable<void>
       
       // UI interaction commands
       waitForLoadingToFinish(): Chainable<void>
@@ -362,6 +366,56 @@ Cypress.Commands.add('cleanupTestData', () => {
     },
     failOnStatusCode: false,
   });
+});
+
+// Composite Helper Commands
+Cypress.Commands.add('searchAndSelectFlight', (from: string, to: string) => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const dateStr = tomorrow.toISOString().split('T')[0];
+  
+  cy.visit('/');
+  cy.searchFlights({
+    from,
+    to,
+    departureDate: dateStr,
+    passengers: {
+      adults: 1,
+      children: 0,
+      infants: 0,
+    },
+  });
+  cy.selectFlight(0);
+});
+
+Cypress.Commands.add('fillPassengerDetails', () => {
+  const passengers: PassengerData[] = [
+    {
+      type: 'adult',
+      title: 'Mr',
+      firstName: 'John',
+      lastName: 'Doe',
+      dateOfBirth: '1990-01-01',
+      gender: 'male',
+      nationality: 'US',
+      passportNumber: 'A1234567',
+    },
+  ];
+  cy.fillPassengerInfo(passengers);
+});
+
+Cypress.Commands.add('completeBookingFlow', () => {
+  cy.searchAndSelectFlight('JFK', 'LAX');
+  cy.fillPassengerDetails();
+  cy.selectSeats(['12A']);
+  cy.completePayment();
+});
+
+Cypress.Commands.add('completeBookingFlowUntilPayment', () => {
+  cy.searchAndSelectFlight('JFK', 'LAX');
+  cy.fillPassengerDetails();
+  cy.selectSeats(['12A']);
+  cy.proceedToPayment();
 });
 
 export {};
