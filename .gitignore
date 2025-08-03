@@ -75,3 +75,10 @@ coverage/
 
 # Docker
 Dockerfile.dockerignore
+
+# Turbo
+.turbo/
+
+# Cypress
+cypress/screenshots/
+cypress/videos/

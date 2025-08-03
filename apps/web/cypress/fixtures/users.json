@@ -1,0 +1,56 @@
+{
+  "testUser": {
+    "id": "user_test_123",
+    "email": "john.doe@example.com",
+    "password": "password123",
+    "firstName": "John",
+    "lastName": "Doe",
+    "phone": "+1234567890",
+    "dateOfBirth": "1990-01-01",
+    "nationality": "US",
+    "passportNumber": "A1234567",
+    "preferences": {
+      "currency": "USD",
+      "language": "en",
+      "notifications": {
+        "email": true,
+        "sms": false,
+        "push": true
+      }
+    },
+    "savedPaymentMethods": [
+      {
+        "id": "pm_test_card4242",
+        "type": "card",
+        "card": {
+          "brand": "visa",
+          "last4": "4242",
+          "expMonth": 12,
+          "expYear": 2025
+        }
+      }
+    ]
+  },
+  "adminUser": {
+    "id": "admin_test_456",
+    "email": "admin@flightbooker.com",
+    "password": "admin123",
+    "firstName": "Admin",
+    "lastName": "User",
+    "role": "admin",
+    "permissions": [
+      "flights.read",
+      "flights.write",
+      "bookings.read",
+      "bookings.write",
+      "users.read",
+      "users.write"
+    ]
+  },
+  "guestUser": {
+    "email": "guest@example.com",
+    "firstName": "Guest",
+    "lastName": "User",
+    "phone": "+0987654321"
+  }
+}
