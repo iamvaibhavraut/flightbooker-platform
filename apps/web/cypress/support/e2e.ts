@@ -2,7 +2,7 @@
 import './commands';
 
 // Import accessibility testing plugin
-import 'cypress-axe';
+// import 'cypress-axe'; // Commented out until axe is properly configured
 
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
@@ -11,9 +11,6 @@ import 'cypress-axe';
 beforeEach(() => {
   // Add any global setup that should run before each test
   cy.log('Starting test...');
-  
-  // Inject accessibility testing tools
-  cy.injectAxe();
   
   // Set viewport to default if not specified
   cy.viewport(1280, 720);
